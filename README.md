@@ -1,34 +1,36 @@
-# Hóa đơn xăng · Giai đoạn 1
+# Hóa đơn xăng · Phase 1
 
-Ứng dụng tiếng Việt để nhập hóa đơn Petrolimex từ XML hoặc nhập tay, quản lý xe và tổng hợp chi phí theo tháng. Điện thoại và máy tính đọc cùng dữ liệu khi đăng nhập bằng cùng một tài khoản Supabase. Hóa đơn minh họa dùng dữ liệu giả và có ngày **15/10/2026**, vì vậy hãy chọn **tháng 10/2026** khi nghiệm thu.
+**English** | [Tiếng Việt](./readme.vi.md)
 
-## 1. Chuẩn bị Supabase
+A Vietnamese-language app for importing Petrolimex XML invoices, entering fuel purchases manually, managing vehicles, and reviewing monthly fuel costs. Sign in with the same Supabase account to access your records on a phone and a computer. The demo invoice uses synthetic data dated **15 October 2026**. Select **October 2026** to find it after import.
 
-1. Tạo một dự án Supabase mới. Trong **SQL Editor**, chọn **New query**, dán toàn bộ nội dung [migration Giai đoạn 1](supabase/migrations/202612010001_fuel_invoices.sql) và chọn **Run** một lần. Migration chạy trong một giao dịch.
-2. Mở **Table Editor** và kiểm tra bốn bảng trong schema `public`: `vehicles`, `invoices`, `invoice_items`, `invoice_file_tasks`. Bảng cuối lưu yêu cầu dọn tệp khi tải XML hoặc xóa hóa đơn bị gián đoạn. Kiểm tra RLS đang bật. Trong **Storage**, kiểm tra bucket `invoice-files` có quyền riêng tư **Private**.
-3. Bật phương thức **Email** trong **Authentication → Sign In / Providers**. Nếu bật xác nhận email, người đăng ký cần mở liên kết trong hộp thư trước lần đăng nhập đầu tiên. Kiểm tra cấu hình gửi email của dự án nếu dùng tài khoản bên ngoài nhóm Supabase.
-4. Trong **Authentication → URL Configuration**, thêm `http://localhost:5173` vào **Redirect URLs**. Có thể dùng địa chỉ này làm **Site URL** khi chạy thử. Khi triển khai, đổi **Site URL** sang tên miền HTTPS của ứng dụng và thêm tên miền đó vào **Redirect URLs**. [Hướng dẫn cấu hình URL của Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
-5. Trong **Connect** hoặc **Project Settings → API Keys**, lấy **Project URL** và **Publishable key** (hoặc **anon** của dự án dùng khóa cũ). Dùng đúng hai giá trị của cùng một dự án. Mọi biến `VITE_*` được đưa vào mã trình duyệt, vì vậy khóa secret và `service_role` chỉ dành cho máy chủ. [Hướng dẫn Supabase cho React](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
+## 1. Set up Supabase
 
-## 2. Chạy trên máy tính
+1. Create a Supabase project. In **SQL Editor → New query**, paste the complete [Phase 1 migration](supabase/migrations/202612010001_fuel_invoices.sql) and select **Run** once. The migration runs in a single transaction.
+2. In **Table Editor**, verify that the `public` schema contains `vehicles`, `invoices`, `invoice_items`, and `invoice_file_tasks`, with row-level security (RLS) enabled. The last table tracks file cleanup after interrupted uploads or invoice deletions. In **Storage**, verify that the `invoice-files` bucket is **Private**.
+3. Enable **Email** in **Authentication → Sign In / Providers**. If email confirmation is enabled, users must follow the link in their inbox before signing in for the first time. Check the project's email delivery settings if users belong to accounts outside your Supabase team.
+4. In **Authentication → URL Configuration**, add `http://localhost:5173` to **Redirect URLs**. You can also use it as the **Site URL** during local development. After deploying, set the **Site URL** to the app's HTTPS URL and add it to **Redirect URLs**. [Supabase redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls)
+5. Open **Connect** or **Project Settings → API Keys** and copy the **Project URL** and **Publishable key** from the same project. A legacy **anon** key also works. Vite exposes `VITE_*` values to the browser, so keep secret and `service_role` keys on the server. [Supabase React guide](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
 
-Dùng Node.js 24 và npm. Từ thư mục dự án:
+## 2. Run locally
+
+Use Node.js 24 and npm. From the project root, run:
 
 ```sh
 npm ci
 cp -n .env.example .env
 ```
 
-Mở `.env` và điền hai dòng bên dưới bằng giá trị ở bước 1. Lệnh `cp -n` giữ lại tệp hiện có. Nếu tệp hiện đang rỗng, thêm cả hai dòng.
+The copy command preserves an existing `.env`. Open that file and set both values from step 1, adding the lines if the file is empty.
 
 ```dotenv
 VITE_SUPABASE_URL=<Project URL>
-VITE_SUPABASE_ANON_KEY=<Publishable key hoặc anon>
+VITE_SUPABASE_ANON_KEY=<Publishable or anon key>
 ```
 
-Chạy `npm run dev` rồi mở địa chỉ **Local** Vite in trong terminal, thường là `http://localhost:5173`. Khởi động lại Vite sau mỗi lần sửa `.env`. Chọn **Đăng ký**, xác nhận email nếu được yêu cầu, rồi đăng nhập.
+Run `npm run dev` and open the **Local** URL printed by Vite, usually `http://localhost:5173`. Restart Vite after editing `.env`. Select **Đăng ký** to register, confirm your email if prompted, and sign in.
 
-Để kiểm tra bản production và PWA trên máy tính:
+To check the production build and PWA locally, run:
 
 ```sh
 npm run lint
@@ -37,45 +39,45 @@ npm run build
 npm run preview
 ```
 
-Mở địa chỉ preview Vite in ra, thường là `http://localhost:4173`. Service worker được tạo khi build. Sau lần mở trực tuyến đầu tiên, giao diện có thể mở lại khi mất mạng. Các thao tác tải, sửa và lưu dữ liệu cần kết nối. Trên điện thoại, dùng địa chỉ HTTPS của bản triển khai để kiểm tra cài PWA.
+Open the preview URL printed by Vite, usually `http://localhost:4173`. The build generates the service worker. After the first online visit, the interface can reopen offline. Loading, editing, and saving records require a connection. Use the deployed HTTPS URL to test PWA installation on a phone.
 
-## 3. Triển khai lên Vercel
+## 3. Deploy to Vercel
 
-1. Đưa mã nguồn vào một kho Git riêng tư nếu dùng cách nhập dự án từ Git. Tệp trong `samples/` là hóa đơn thật. Vite chỉ đưa giao diện và nội dung `public/` vào `dist/`.
-2. Trong Vercel, chọn **Add New → Project**, nhập kho và chọn thư mục gốc chứa `package.json`. Chọn preset **Vite**, Node.js **24.x**, lệnh cài **npm ci**, lệnh build **npm run build** và thư mục đầu ra **dist**.
-3. Trong **Environment Variables**, thêm `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` cho **Production**. Nếu kiểm thử bằng bản Preview, thêm hai biến cho **Preview** nữa.
-4. Chọn **Deploy**, lấy tên miền HTTPS, rồi cập nhật **Site URL** và **Redirect URLs** bên Supabase. Mở trực tiếp `/hoa-don` và tải lại trang để kiểm tra định tuyến. Tệp `vercel.json` đưa các đường dẫn giao diện về `index.html`. Khi đổi biến môi trường trên Vercel, triển khai lại để Vite build với giá trị mới. [Tài liệu Vite trên Vercel](https://vercel.com/docs/frameworks/frontend/vite)
-5. Mở cùng tên miền trên điện thoại. Trên Android, nút **Thêm vào màn hình chính** xuất hiện khi trình duyệt hỗ trợ lời nhắc cài đặt. Trên iOS, nút này hướng dẫn dùng **Chia sẻ → Thêm vào MH chính** trong Safari.
+1. If importing from Git, use a private repository. Keep real invoices in the ignored `samples/` directory. Vite packages the app and the contents of `public/` into `dist/`.
+2. In Vercel, choose **Add New → Project**, import the repository, and select the root directory containing `package.json`. Use the **Vite** preset, Node.js **24.x**, `npm ci` to install, `npm run build` to build, and `dist` as the output directory.
+3. Under **Environment Variables**, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for **Production**. Add them to **Preview** as well if you use preview deployments.
+4. Select **Deploy**, then update the Supabase **Site URL** and **Redirect URLs** with the deployed HTTPS URL. Open `/hoa-don` directly and reload to check routing. The rewrite in `vercel.json` serves `index.html` for app routes. Redeploy after changing environment variables so Vite picks up the new values. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
+5. Open the same URL on your phone. On Android, **Thêm vào màn hình chính** appears when the browser offers an installation prompt. On iOS, the button explains how to use **Share → Add to Home Screen** in Safari.
 
-## 4. Nghiệm thu trên hai thiết bị
+## 4. Verify on two devices
 
-1. Trên máy tính, mở **Thêm hóa đơn → Nhập từ XML**, chọn `tests/fixtures/invoice-demo.xml`. Kiểm tra bản xem trước rồi nhấn **Xác nhận lưu**.
-2. Chọn **Xem danh sách tháng đã nhập** hoặc chọn tháng **10/2026**. Kiểm tra xe **DEMO-01**, hóa đơn **K26DEMO / 100001**, **20 lít**, **25.000 đồng/lít**, **500.000 đồng**.
-3. Tải lại tệp và xác nhận. Kết quả của lượt nhập phải là **đã lưu 0, bỏ qua 1 hóa đơn trùng**.
-4. Trên điện thoại, đăng nhập cùng tài khoản và chọn tháng **10/2026**. Nhập tay một hóa đơn ngày **20/10/2026** cho cùng xe với **2 lít**, **đơn giá 30.000 đồng/lít**. Có thể bỏ trống ký hiệu, số hóa đơn và mã tra cứu.
-5. Tải lại trang trên máy tính. Nếu tài khoản chỉ có hai hóa đơn vừa thử, **Tổng hợp** của xe trong tháng phải là **2 hóa đơn, 22 lít, 560.000 đồng**. Nhấn **Xuất CSV**. Tệp có BOM UTF-8 và dấu chấm phẩy giữa các cột. Nếu Excel hỏi dấu phân cách, chọn dấu chấm phẩy.
-6. Kiểm tra **Sửa hóa đơn** trên bản nhập tay, **Đổi xe** trên bản XML và bước xác nhận trước khi xóa. Trong **Quản lý xe**, có thể đổi tên hiển thị và xem số hóa đơn sẽ chuyển trước khi gộp hai xe.
-7. Đăng nhập bằng một tài khoản khác để kiểm tra danh sách và tệp XML riêng tư. Kiểm tra cài đặt PWA trên thiết bị thật bằng bản HTTPS.
+1. On your computer, open **Thêm hóa đơn → Nhập từ XML** and select `tests/fixtures/invoice-demo.xml`. Review the preview and select **Xác nhận lưu** to save.
+2. Select **Xem danh sách tháng đã nhập** or choose **October 2026**. Verify that invoice **K26DEMO / 100001** belongs to **DEMO-01** and shows **20 liters** at **VND 25,000 per liter**, totaling **VND 500,000**.
+3. Import the same file again. The result should show **0 saved and 1 duplicate skipped**.
+4. On your phone, sign in with the same account and select **October 2026**. Enter a manual invoice for the same vehicle dated **20 October 2026**, for **2 liters** at **VND 30,000 per liter**. The symbol, invoice number, and lookup code are optional.
+5. Reload on the computer. With only those two invoices, **Tổng hợp** should show **2 invoices, 22 liters, and VND 560,000** for the vehicle that month. Select **Xuất CSV** to export. The file uses UTF-8 with a BOM. If Excel asks for a delimiter, choose the semicolon.
+6. Check **Sửa hóa đơn** on a manual entry, **Đổi xe** on an XML invoice, and the confirmation before deletion. In **Quản lý xe**, rename a vehicle or preview how many invoices will move before confirming a merge.
+7. Sign in with a different account to verify that invoice lists and XML files are private to their owner. Test PWA installation on a physical device using the HTTPS deployment.
 
-## Quyết định thiết kế
+## Design decisions
 
-- Khóa duy nhất `(user_id, symbol, number)` chống trùng cho cả hai nguồn. Nếu thiếu ký hiệu hoặc số khi nhập tay, ứng dụng sinh mã nội bộ riêng cho phần thiếu và ẩn mã đó trên giao diện. XML cùng định danh với một bản nhập tay được tính là trùng.
-- Mỗi hàng của `invoices` đại diện cho một hóa đơn. `invoice_items` giữ nguyên thứ tự, đơn vị, số lượng, đơn giá và thành tiền từng dòng. Bản xem trước đánh dấu hóa đơn có đơn vị ngoài lít. Tổng tiền lấy từ `TgTTTBSo`; tổng lít cộng các dòng tính bằng lít. Mẫu số, người bán và mã số thuế cũng được lưu. Ngày được giữ dưới dạng ngày lịch để lọc đúng tháng.
-- Parser chỉ đọc dữ liệu hóa đơn. Chữ ký số nằm nguyên trong XML gốc. Lỗi XML được hiển thị theo tệp và trường. Hóa đơn thiếu biển số có thể gán xe ở bản xem trước hoặc đưa vào nhóm **Chưa gán xe**.
-- Hàm SQL lưu hóa đơn, các dòng hàng và xe mới trong một giao dịch. Mỗi lượt nhập XML dùng đường dẫn riêng theo tài khoản. Khi mất phản hồi, ứng dụng kiểm tra kết quả trước khi thử lại. Tệp của lượt tải dở quá một ngày và tệp thuộc hóa đơn bị xóa được đưa vào danh sách dọn khi tài khoản trực tuyến trở lại. Tệp được xóa qua Storage API.
-- RLS và khóa ngoại theo người dùng bảo vệ quan hệ xe–hóa đơn–dòng hàng. Gộp xe cũng chạy trong một giao dịch. Dữ liệu được đọc lại từ Supabase khi tải lại trang.
-- `jsdom` là phụ thuộc phát triển để Vitest chạy cùng mã `DOMParser` với trình duyệt. npm khóa phiên bản trong `package-lock.json`.
+- The unique key `(user_id, symbol, number)` prevents duplicates across both entry methods. For manual entries, the app generates a hidden internal identifier for each missing part. An XML invoice matching an existing manual entry counts as a duplicate.
+- Each row in `invoices` represents one invoice. The `invoice_items` table preserves line order, unit, quantity, unit price, and line amount. The preview flags units other than liters. The payment total comes from `TgTTTBSo`, while fuel volume sums quantities measured in liters. The app also stores the invoice form number, seller, and tax ID. Calendar dates keep invoices in the correct reporting month.
+- The parser reads invoice data and leaves the digital signature in the original XML. Validation errors identify the file and field. You can assign a missing vehicle plate in the preview or leave the invoice in **Chưa gán xe**.
+- A SQL function saves the invoice, its line items, and any new vehicle in one transaction. Each XML upload uses a separate path under the user's account. If the response is lost, the app checks the result before retrying. Incomplete uploads older than a day and files belonging to deleted invoices are queued for cleanup through the Storage API when the account is back online.
+- RLS and user-scoped foreign keys protect the relationships between vehicles, invoices, and line items. Vehicle merges also run in one transaction. Reloading the page fetches current data from Supabase.
+- Vitest uses the `jsdom` development dependency to exercise the same `DOMParser` code as the browser. npm pins dependency versions in `package-lock.json`.
 
-## Tệp đã tạo
+## Project files
 
-| Nhóm                                     | Tệp                                                                                                                                                                                              |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Khởi tạo và công cụ                      | `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `tailwind.config.js`, `postcss.config.js`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore` |
-| Cấu hình và triển khai                   | `.env.example`, `.gitignore`, `.vercelignore`, `vercel.json`, `README.md`                                                                                                                        |
-| Giao diện và PWA                         | `index.html`, `src/main.tsx`, `src/style.css`, `src/components/UI.tsx`, `public/icon-192.png`, `public/icon-512.png`                                                                             |
-| Màn hình trong `src/pages/`              | `Auth.tsx`, `Add.tsx`, `Invoices.tsx`, `Vehicles.tsx`                                                                                                                                            |
-| Dùng chung trong `src/lib/`              | `supabase.ts`, `hooks.ts`, `uuid.ts`                                                                                                                                                             |
-| Nghiệp vụ trong `src/features/invoices/` | `api.ts`, `model.ts`, `xml.ts`, `report.ts`, `ManualForm.tsx`, `XmlImport.tsx`, `xml.test.ts`, `report.test.ts`                                                                                  |
-| Supabase                                 | `supabase/migrations/202612010001_fuel_invoices.sql`                                                                                                                                             |
+| Area                                         | Files                                                                                                                                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Project setup and tooling                    | `package.json`, `package-lock.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `tailwind.config.js`, `postcss.config.js`, `eslint.config.js`, `.prettierrc.json`, `.prettierignore` |
+| Configuration and deployment                 | `.env.example`, `.gitignore`, `.vercelignore`, `vercel.json`, `README.md`                                                                                                                        |
+| Interface and PWA                            | `index.html`, `src/main.tsx`, `src/style.css`, `src/components/UI.tsx`, `public/icon-192.png`, `public/icon-512.png`                                                                             |
+| Pages in `src/pages/`                        | `Auth.tsx`, `Add.tsx`, `Invoices.tsx`, `Vehicles.tsx`                                                                                                                                            |
+| Shared utilities in `src/lib/`               | `supabase.ts`, `hooks.ts`, `uuid.ts`                                                                                                                                                             |
+| Invoice features in `src/features/invoices/` | `api.ts`, `model.ts`, `xml.ts`, `report.ts`, `ManualForm.tsx`, `XmlImport.tsx`, `xml.test.ts`, `report.test.ts`                                                                                  |
+| Supabase                                     | `supabase/migrations/202612010001_fuel_invoices.sql`                                                                                                                                             |
 
-Sau khi build, manifest, service worker và các tệp phát hành nằm trong `dist/`.
+The production build writes the manifest, service worker, and app assets to `dist/`.
