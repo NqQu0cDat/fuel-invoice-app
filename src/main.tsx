@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
+  Link,
   Navigate,
   NavLink,
   Route,
@@ -22,12 +23,15 @@ import { cleanStorage, getVehicles } from './features/invoices/api'
 import { Auth } from './pages/Auth'
 import { Add } from './pages/Add'
 import { Invoices } from './pages/Invoices'
+import { Settings } from './pages/Settings'
+import { Statements } from './pages/Statements'
 import { Vehicles } from './pages/Vehicles'
 import './style.css'
 const navigation: { path: string; label: string; icon: IconName }[] = [
   { path: '/hoa-don', label: 'Hóa đơn', icon: 'receipt' },
   { path: '/them', label: 'Thêm hóa đơn', icon: 'add' },
   { path: '/tong-hop', label: 'Tổng hợp', icon: 'chart' },
+  { path: '/bang-ke', label: 'Bảng kê', icon: 'statement' },
   { path: '/xe', label: 'Quản lý xe', icon: 'car' },
 ]
 function Workspace({ session }: { session: Session }) {
@@ -66,10 +70,16 @@ function Workspace({ session }: { session: Session }) {
           <InstallButton />
           <small>Tài khoản</small>
           <span>{session.user.email}</span>
-          <button className="text-button" disabled={leaving} onClick={logout}>
-            <Icon name="out" />
-            Đăng xuất
-          </button>
+          <div className="account-actions">
+            <Link className="text-button" to="/cai-dat">
+              <Icon name="settings" />
+              Cài đặt
+            </Link>
+            <button className="text-button" disabled={leaving} onClick={logout}>
+              <Icon name="out" />
+              Đăng xuất
+            </button>
+          </div>
         </div>
       </aside>
       <main className="content">
@@ -123,6 +133,11 @@ function Workspace({ session }: { session: Session }) {
               <Vehicles vehicles={vehicles.data} onSaved={vehicles.reload} />
             }
           />
+          <Route
+            path="/bang-ke"
+            element={<Statements user={user} vehicles={vehicles.data} />}
+          />
+          <Route path="/cai-dat" element={<Settings user={user} />} />
           <Route path="*" element={<Navigate to="/hoa-don" replace />} />
         </Routes>
       </main>

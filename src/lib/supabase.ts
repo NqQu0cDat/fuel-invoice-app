@@ -19,6 +19,26 @@ export function db() {
     )
   return client
 }
+export async function fetchPages<T>(
+  load: (
+    from: number,
+    to: number,
+  ) => PromiseLike<{
+    data: T[] | null
+    error: { code?: string } | null
+    count: number | null
+  }>,
+) {
+  const rows: T[] = []
+  for (;;) {
+    const { data, error, count } = await load(rows.length, rows.length + 249)
+    if (error?.code === 'PGRST103' && rows.length) return rows
+    if (error) throw error
+    if (!data?.length) return rows
+    rows.push(...data)
+    if (count !== null && rows.length >= count) return rows
+  }
+}
 export class UserError extends Error {}
 export function message(error: unknown) {
   if (error instanceof UserError) return error.message

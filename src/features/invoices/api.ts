@@ -1,28 +1,8 @@
-import { db, UserError } from '../../lib/supabase'
+import { db, fetchPages, UserError } from '../../lib/supabase'
 import { monthRange, type Draft, type Invoice, type Vehicle } from './model'
 
-async function pages<T>(
-  load: (
-    from: number,
-    to: number,
-  ) => PromiseLike<{
-    data: T[] | null
-    error: { code?: string } | null
-    count: number | null
-  }>,
-) {
-  const rows: T[] = []
-  for (;;) {
-    const { data, error, count } = await load(rows.length, rows.length + 249)
-    if (error?.code === 'PGRST103' && rows.length) return rows
-    if (error) throw error
-    if (!data?.length) return rows
-    rows.push(...data)
-    if (count !== null && rows.length >= count) return rows
-  }
-}
 export const getVehicles = () =>
-  pages<Vehicle>((from, to) =>
+  fetchPages<Vehicle>((from, to) =>
     db()
       .from('vehicles')
       .select('id,plate,name', { count: 'exact' })
@@ -32,7 +12,7 @@ export const getVehicles = () =>
   )
 export function getInvoices(month: string, vehicle: string) {
   const [start, end] = monthRange(month)
-  return pages<Invoice>((from, to) => {
+  return fetchPages<Invoice>((from, to) => {
     let query = db()
       .from('invoices')
       .select(
@@ -49,6 +29,25 @@ export function getInvoices(month: string, vehicle: string) {
       .order('position', { referencedTable: 'invoice_items' })
       .range(from, to)
   })
+}
+export type PeriodInvoice = Pick<
+  Invoice,
+  'id' | 'vehicle_id' | 'invoice_date' | 'quantity_liters' | 'total_amount'
+>
+export function getPeriodInvoices(vehicle: string, start: string, end: string) {
+  return fetchPages<PeriodInvoice>((from, to) =>
+    db()
+      .from('invoices')
+      .select('id,vehicle_id,invoice_date,quantity_liters,total_amount', {
+        count: 'exact',
+      })
+      .eq('vehicle_id', vehicle)
+      .gte('invoice_date', start)
+      .lte('invoice_date', end)
+      .order('invoice_date')
+      .order('id')
+      .range(from, to),
+  )
 }
 export async function save(
   id: string,
@@ -172,5 +171,7 @@ export async function mergeVehicles(from: string, into: string) {
     p_from: from,
     p_into: into,
   })
+  if (error?.message === 'statement_period_conflict')
+    throw new UserError('Hai xe có bảng kê khai trùng kỳ nên chưa thể gộp.')
   if (error) throw error
 }

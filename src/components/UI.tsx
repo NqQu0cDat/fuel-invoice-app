@@ -10,6 +10,8 @@ const paths = {
   chart: 'M4 20h16 M6 16v-4 M12 16V5 M18 16V9',
   car: 'M4 11l2-6h12l2 6 M3 11h18v7H3z M5 18v2 M19 18v2 M6 14h2 M16 14h2',
   out: 'M10 4H4v16h6 M9 12h12 M17 8l4 4-4 4',
+  settings: 'M4 7h16 M4 12h16 M4 17h16 M8 5v4 M16 10v4 M10 15v4',
+  statement: 'M6 3h8l4 4v14H6z M14 3v5h4 M9 12h6 M9 16h6',
   download: 'M12 3v12 M7 10l5 5 5-5 M4 16v4h16v-4',
   upload: 'M12 16V4 M7 9l5-5 5 5 M4 16v4h16v-4',
   pump: 'M4 21V4h11v17 M2 21h15 M6.5 7h6v5h-6z M15 11h2c3 0 0 7 3 7 1 0 1-1 1-2V8l-4-4',

@@ -451,8 +451,9 @@ fieldset {
 .account span {
   overflow-wrap: anywhere;
 }
-.account .text-button {
-  justify-self: start;
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
 }
 .account .secondary {
   font-size: 0.88rem;
@@ -637,9 +638,31 @@ fieldset {
 .calculated span {
   font-size: 0.86rem;
 }
+.statement-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+.statement-figures dt {
+  font-size: 0.86rem;
+}
+.statement-figures dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
 .table-wrap {
   overflow-x: auto;
   margin-top: 16px;
+}
+.statement-table thead th:first-child,
+.statement-table tbody td:nth-child(2),
+.statement-table td:last-child {
+  white-space: nowrap;
+}
+.statement-table tbody td:nth-child(3) {
+  text-align: left;
 }
 table {
   border-collapse: collapse;
@@ -739,7 +762,7 @@ tfoot td {
     right: 0;
     background: var(--card);
     z-index: 5;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     border-top: 1px solid var(--line);
     padding: 5px 4px max(5px, env(safe-area-inset-bottom));
     gap: 3px;
@@ -747,9 +770,11 @@ tfoot td {
   .sidebar nav a {
     display: grid;
     justify-items: center;
+    grid-template-rows: auto 1fr;
     gap: 3px;
     padding: 6px 1px;
     font-size: 0.79rem;
+    text-align: center;
   }
   .account {
     border: 0;
@@ -766,6 +791,9 @@ tfoot td {
   }
   .account .text-button {
     font-size: 0.86rem;
+  }
+  .account-actions {
+    justify-content: flex-end;
   }
   .account .text-button svg {
     width: 16px;
@@ -806,6 +834,18 @@ tfoot td {
   }
 }
 @media (max-width: 480px) {
+  .sidebar .brand {
+    gap: 8px;
+    font-size: 1.05rem;
+  }
+  .sidebar .brand-mark {
+    flex: 0 0 34px;
+    height: 34px;
+  }
+  .account-actions .text-button {
+    gap: 4px;
+    padding-inline: 4px;
+  }
   .form-grid {
     grid-template-columns: 1fr;
   }
