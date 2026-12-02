@@ -4,6 +4,7 @@ import {
   countForVehicle,
   mergeVehicles,
   renameVehicle,
+  removeVehicle,
 } from '../features/invoices/api'
 import { type Vehicle, vehicleLabel } from '../features/invoices/model'
 import { Empty, Icon, Notice, VehicleSelect } from '../components/UI'
@@ -12,14 +13,18 @@ import { useOnline } from '../lib/hooks'
 export function Vehicles({
   vehicles,
   onSaved,
+  managed = false,
 }: {
   vehicles?: Vehicle[]
   onSaved: () => void
+  managed?: boolean
 }) {
   const [editing, setEditing] = useState(''),
     [name, setName] = useState(''),
     [from, setFrom] = useState(''),
     [into, setInto] = useState('')
+  const [removing, setRemoving] = useState('')
+  const [filterVehicle, setFilterVehicle] = useState('')
   const [count, setCount] = useState<number | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
@@ -40,30 +45,48 @@ export function Vehicles({
   if (!vehicles)
     return (
       <header className="page-head">
-        <h1>Quản lý xe</h1>
+        {managed ? <h2>Quản lý xe</h2> : <h1>Quản lý xe</h1>}
       </header>
     )
+  const visibleVehicles = vehicles.filter(
+    (vehicle) => !filterVehicle || vehicle.id === filterVehicle,
+  )
   return (
     <>
       <header className="page-head">
-        <h1>Quản lý xe</h1>
+        {managed ? <h2>Quản lý xe</h2> : <h1>Quản lý xe</h1>}
       </header>
       {notice && <Notice>{notice}</Notice>}
       {error && <Notice error>{error}</Notice>}
       <section className="panel">
         <h2>
-          Danh sách xe <span className="count">{vehicles.length}</span>
+          Danh sách xe <span className="count">{visibleVehicles.length}</span>
         </h2>
+        {managed && vehicles.length > 0 && (
+          <div className="edit-block">
+            <VehicleSelect
+              vehicles={vehicles}
+              value={filterVehicle}
+              onChange={setFilterVehicle}
+              label="Lọc theo xe"
+              empty="Tất cả xe"
+            />
+          </div>
+        )}
         {vehicles.length === 0 && (
           <Empty title="Chưa có xe">
-            <p>Biển số sẽ được thêm khi bạn lưu hóa đơn đầu tiên.</p>
-            <Link to="/them" className="secondary">
-              Thêm hóa đơn
-            </Link>
+            {!managed && (
+              <>
+                <p>Biển số sẽ được thêm khi bạn lưu hóa đơn đầu tiên.</p>
+                <Link to="/them" className="secondary">
+                  Thêm hóa đơn
+                </Link>
+              </>
+            )}
           </Empty>
         )}
         <ul className="vehicle-list">
-          {vehicles.map((v) => (
+          {visibleVehicles.map((v) => (
             <li key={v.id}>
               <div className="vehicle-line">
                 <span className="empty-icon">
@@ -77,6 +100,7 @@ export function Vehicles({
                   className="text-button"
                   disabled={busy || !online}
                   onClick={() => {
+                    setRemoving('')
                     setEditing(v.id)
                     setName(v.name ?? '')
                     setNotice('')
@@ -84,7 +108,48 @@ export function Vehicles({
                 >
                   Đổi tên
                 </button>
+                {managed && (
+                  <button
+                    className="text-button danger-text"
+                    disabled={busy || !online}
+                    onClick={() => {
+                      setEditing('')
+                      setRemoving(v.id)
+                    }}
+                  >
+                    Xóa
+                  </button>
+                )}
               </div>
+              {removing === v.id && (
+                <div className="confirm">
+                  <strong>Xóa xe {v.plate}?</strong>
+                  <div className="actions">
+                    <button
+                      className="danger"
+                      disabled={busy || !online}
+                      onClick={() =>
+                        void run(async () => {
+                          await removeVehicle(v.id)
+                          if (filterVehicle === v.id) setFilterVehicle('')
+                          setRemoving('')
+                          setNotice('Đã xóa xe.')
+                          onSaved()
+                        })
+                      }
+                    >
+                      Xác nhận xóa
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={busy}
+                      onClick={() => setRemoving('')}
+                    >
+                      Hủy
+                    </button>
+                  </div>
+                </div>
+              )}
               {editing === v.id && (
                 <form
                   className="stack edit-block"
@@ -180,6 +245,7 @@ export function Vehicles({
                       await mergeVehicles(from, into)
                       setFrom('')
                       setInto('')
+                      setFilterVehicle('')
                       setCount(null)
                       setNotice('Đã gộp xe và chuyển hóa đơn.')
                       onSaved()

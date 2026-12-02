@@ -47,6 +47,7 @@ function OpenPeriod({
   mode,
   setMode,
   onSaved,
+  managed,
 }: {
   period: Period
   vehicle: Vehicle
@@ -55,6 +56,7 @@ function OpenPeriod({
   mode: StatementMode
   setMode: (mode: StatementMode) => void
   onSaved: () => void
+  managed: boolean
 }) {
   const loader = useCallback(() => loadPeriod(user, period), [user, period])
   const { data, error, loading, reload } = useLoad(loader)
@@ -71,6 +73,11 @@ function OpenPeriod({
           mode={mode}
           setMode={setMode}
           onSaved={onSaved}
+          managed={managed}
+          onRemoved={() => {
+            reload()
+            onSaved()
+          }}
         />
       )}
     </>
@@ -80,21 +87,29 @@ function OpenPeriod({
 export function Statements({
   user,
   vehicles,
+  managed = false,
 }: {
   user: string
   vehicles?: Vehicle[]
+  managed?: boolean
 }) {
   const [selection, setSelection] = useState(initialPeriod)
   const [opened, setOpened] = useState<Period>()
   const [mode, setMode] = useState<StatementMode>('voucher')
   const [selectionError, setSelectionError] = useState('')
+  const [savedMonth, setSavedMonth] = useState('')
   const online = useOnline()
   const profileLoader = useCallback(() => getProfile(user), [user])
   const savedLoader = useCallback(() => getSavedPeriods(user), [user])
   const profile = useLoad(profileLoader)
   const saved = useLoad(savedLoader)
   const openedVehicle = vehicles?.find(({ id }) => id === opened?.vehicle_id)
-  const savedPeriods = saved.data ?? []
+  const savedPeriods = (saved.data ?? []).filter(
+    (period) =>
+      !managed ||
+      ((!savedMonth || period.period_to.startsWith(savedMonth)) &&
+        (!selection.vehicle_id || period.vehicle_id === selection.vehicle_id)),
+  )
 
   function editSelection(period: Period) {
     setSelection(period)
@@ -115,7 +130,7 @@ export function Statements({
   return (
     <>
       <header className="page-head">
-        <h1>Bảng kê</h1>
+        {managed ? <h2>Bảng kê</h2> : <h1>Bảng kê</h1>}
       </header>
       <LoadState
         loading={profile.loading}
@@ -187,6 +202,19 @@ export function Statements({
             error={saved.error}
             retry={saved.reload}
           />
+          {managed && (
+            <label>
+              Tháng kết thúc kỳ đã lưu
+              <input
+                type="month"
+                value={savedMonth}
+                onChange={(event) => setSavedMonth(event.target.value)}
+              />
+            </label>
+          )}
+          {managed && saved.data && !savedPeriods.length && (
+            <p className="muted">Chưa có bảng kê khai đã lưu phù hợp.</p>
+          )}
           {savedPeriods.length > 0 && (
             <label>
               Mở bảng kê khai đã lưu
@@ -230,6 +258,7 @@ export function Statements({
             mode={mode}
             setMode={setMode}
             onSaved={saved.reload}
+            managed={managed}
           />
         )}
     </>

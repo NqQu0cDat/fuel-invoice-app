@@ -16,11 +16,13 @@ import {
 } from './model'
 import { save } from './api'
 export function ManualForm({
+  user,
   vehicles,
   onSaved,
   invoice,
   onCancel,
 }: {
+  user: string
   vehicles: Vehicle[]
   onSaved: () => void
   invoice?: Invoice
@@ -84,7 +86,7 @@ export function ManualForm({
     }
     setBusy(true)
     try {
-      if ((await save(id, draft, Boolean(invoice))) === 'duplicate') {
+      if ((await save(user, id, draft, Boolean(invoice))) === 'duplicate') {
         setError('Đã có hóa đơn cùng ký hiệu và số.')
         return
       }

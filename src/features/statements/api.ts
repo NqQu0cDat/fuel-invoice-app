@@ -79,7 +79,12 @@ export async function loadPeriod(user: string, period: Period) {
       .order('period_from', { ascending: false })
       .limit(1)
       .maybeSingle(),
-    getPeriodInvoices(period.vehicle_id, period.period_from, period.period_to),
+    getPeriodInvoices(
+      user,
+      period.vehicle_id,
+      period.period_from,
+      period.period_to,
+    ),
   ])
   if (current.error) checkError(current.error)
   if (previous.error) checkError(previous.error)
@@ -97,5 +102,18 @@ export async function saveStatement(user: string, statement: Statement) {
       { user_id: user, ...statement },
       { onConflict: 'user_id,vehicle_id,period_from,period_to' },
     )
+  if (error) checkError(error)
+}
+
+export async function removeStatement(user: string, period: Period) {
+  const { error } = await db()
+    .from('statements')
+    .delete()
+    .eq('user_id', user)
+    .eq('vehicle_id', period.vehicle_id)
+    .eq('period_from', period.period_from)
+    .eq('period_to', period.period_to)
+    .select('id')
+    .single()
   if (error) checkError(error)
 }

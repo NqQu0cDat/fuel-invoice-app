@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { message } from './supabase'
 export function useOnline() {
   const [online, setOnline] = useState(navigator.onLine)
@@ -15,6 +15,7 @@ export function useOnline() {
 }
 export function useLoad<T>(loader: () => Promise<T>) {
   const [version, setVersion] = useState(0)
+  const reload = useCallback(() => setVersion((v) => v + 1), [])
   const [result, setResult] = useState<{
     loader: typeof loader
     version: number
@@ -40,6 +41,6 @@ export function useLoad<T>(loader: () => Promise<T>) {
     data: result?.loader === loader ? result.data : undefined,
     error: current?.error,
     loading: !current,
-    reload: () => setVersion((v) => v + 1),
+    reload,
   }
 }

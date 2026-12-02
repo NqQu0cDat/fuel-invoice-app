@@ -30,7 +30,7 @@ export function Add({
           <XmlImport vehicles={vehicles} user={user} onSaved={onSaved} />
         </div>
         <div hidden={!manual}>
-          <ManualForm vehicles={vehicles} onSaved={onSaved} />
+          <ManualForm user={user} vehicles={vehicles} onSaved={onSaved} />
         </div>
       </section>
     </>

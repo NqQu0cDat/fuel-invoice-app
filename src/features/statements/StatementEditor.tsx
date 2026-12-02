@@ -4,7 +4,7 @@ import { Icon, Notice } from '../../components/UI'
 import { useOnline } from '../../lib/hooks'
 import { message, UserError } from '../../lib/supabase'
 import { formatNumber, today, type Vehicle } from '../invoices/model'
-import { type loadPeriod, saveStatement } from './api'
+import { type loadPeriod, removeStatement, saveStatement } from './api'
 import { formatDong, formatLiters, formatPeriodDate } from './format'
 import {
   calculateDeclaration,
@@ -167,6 +167,8 @@ export function StatementEditor({
   mode,
   setMode,
   onSaved,
+  managed,
+  onRemoved,
 }: {
   data: PeriodData
   period: Period
@@ -176,6 +178,8 @@ export function StatementEditor({
   mode: StatementMode
   setMode: (mode: StatementMode) => void
   onSaved: () => void
+  managed: boolean
+  onRemoved: () => void
 }) {
   const { saved, previous, voucher } = data
   const [header, setHeader] = useState<StatementHeader>(() => ({
@@ -184,7 +188,9 @@ export function StatementEditor({
     branch_name: saved?.branch_name ?? profile.branch_name,
   }))
   const [fields, setFields] = useState(() => initialUsage(saved, previous))
-  const [busy, setBusy] = useState<'save' | 'download'>()
+  const [busy, setBusy] = useState<'save' | 'download' | 'delete'>()
+  const [stored, setStored] = useState(!!saved)
+  const [confirmDelete, setConfirmDelete] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const online = useOnline()
@@ -205,14 +211,19 @@ export function StatementEditor({
     clearFeedback()
   }
 
-  async function commit(action: 'save' | 'download') {
+  async function commit(action: 'save' | 'download' | 'delete') {
     setBusy(action)
     clearFeedback()
     try {
-      if (!voucher.count)
+      if (action === 'delete') {
+        await removeStatement(user, period)
+        onRemoved()
+        return
+      }
+      if (!voucher.count && (action === 'download' || !stored))
         throw new UserError('Không có hóa đơn nào cho xe trong kỳ này.')
-      const shared = headerData(period, header, driverName, vehicle.plate)
       if (action === 'save') {
+        const shared = headerData(period, header, driverName, vehicle.plate)
         await saveStatement(user, {
           ...period,
           ...parseUsage(fields),
@@ -221,9 +232,11 @@ export function StatementEditor({
           branch_name: shared.branch_name,
         })
         setNotice('Đã lưu bảng kê khai.')
+        setStored(true)
         onSaved()
         return
       }
+      const shared = headerData(period, header, driverName, vehicle.plate)
       const payload =
         mode === 'voucher'
           ? { ...shared, ...voucherData(voucher) }
@@ -305,7 +318,13 @@ export function StatementEditor({
         </fieldset>
         {!driverName.trim() && (
           <Notice>
-            Nhập tên lái xe trong <Link to="/cai-dat">Cài đặt</Link>.
+            {managed ? (
+              'Nhập tên lái xe trong mục Hồ sơ của người dùng.'
+            ) : (
+              <>
+                Nhập tên lái xe trong <Link to="/cai-dat">Cài đặt</Link>.
+              </>
+            )}
           </Notice>
         )}
       </section>
@@ -346,10 +365,19 @@ export function StatementEditor({
         {mode === 'declaration' && (
           <button
             className="secondary"
-            disabled={!!busy || !online || !voucher.count}
+            disabled={!!busy || !online || (!voucher.count && !stored)}
             onClick={() => void commit('save')}
           >
             {busy === 'save' ? 'Đang lưu…' : 'Lưu bảng kê khai'}
+          </button>
+        )}
+        {managed && mode === 'declaration' && stored && !confirmDelete && (
+          <button
+            className="text-button danger-text"
+            disabled={!!busy || !online}
+            onClick={() => setConfirmDelete(true)}
+          >
+            Xóa bảng kê khai
           </button>
         )}
         <button
@@ -361,6 +389,27 @@ export function StatementEditor({
           {busy === 'download' ? 'Đang tạo Word…' : 'Tải Word'}
         </button>
       </div>
+      {confirmDelete && mode === 'declaration' && (
+        <div className="confirm">
+          <strong>Xóa bảng kê khai của xe {vehicle.plate} trong kỳ này?</strong>
+          <div className="actions">
+            <button
+              className="danger"
+              disabled={!!busy || !online}
+              onClick={() => void commit('delete')}
+            >
+              Xác nhận xóa
+            </button>
+            <button
+              className="secondary"
+              disabled={!!busy}
+              onClick={() => setConfirmDelete(false)}
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      )}
     </>
   )
 }

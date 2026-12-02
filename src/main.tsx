@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   BrowserRouter,
@@ -20,12 +20,16 @@ import {
 import { client, db, message } from './lib/supabase'
 import { useLoad, useOnline } from './lib/hooks'
 import { cleanStorage, getVehicles } from './features/invoices/api'
-import { Auth } from './pages/Auth'
+import { Auth, lockedNotice } from './pages/Auth'
+import { Admin } from './pages/Admin'
 import { Add } from './pages/Add'
 import { Invoices } from './pages/Invoices'
 import { Settings } from './pages/Settings'
 import { Statements } from './pages/Statements'
 import { Vehicles } from './pages/Vehicles'
+import { PasswordSetup } from './pages/PasswordSetup'
+import { getAccountRole } from './features/admin/api'
+import { accessStatus, type Role } from './features/admin/model'
 import './style.css'
 const navigation: { path: string; label: string; icon: IconName }[] = [
   { path: '/hoa-don', label: 'Hóa đơn', icon: 'receipt' },
@@ -34,10 +38,19 @@ const navigation: { path: string; label: string; icon: IconName }[] = [
   { path: '/bang-ke', label: 'Bảng kê', icon: 'statement' },
   { path: '/xe', label: 'Quản lý xe', icon: 'car' },
 ]
-function Workspace({ session }: { session: Session }) {
+function Workspace({
+  session,
+  role,
+  onRoleChanged,
+}: {
+  session: Session
+  role: Role
+  onRoleChanged: () => void
+}) {
   const user = session.user.id,
-    online = useOnline(),
-    vehicles = useLoad(getVehicles)
+    online = useOnline()
+  const vehicleLoader = useCallback(() => getVehicles(user), [user])
+  const vehicles = useLoad(vehicleLoader)
   const [signError, setSignError] = useState(''),
     [leaving, setLeaving] = useState(false)
   useEffect(() => {
@@ -75,6 +88,12 @@ function Workspace({ session }: { session: Session }) {
               <Icon name="settings" />
               Cài đặt
             </Link>
+            {role === 'admin' && (
+              <NavLink className="text-button admin-link" to="/admin">
+                <Icon name="lock" />
+                Quản trị
+              </NavLink>
+            )}
             <button className="text-button" disabled={leaving} onClick={logout}>
               <Icon name="out" />
               Đăng xuất
@@ -138,21 +157,100 @@ function Workspace({ session }: { session: Session }) {
             element={<Statements user={user} vehicles={vehicles.data} />}
           />
           <Route path="/cai-dat" element={<Settings user={user} />} />
+          <Route
+            path="/admin"
+            element={
+              role === 'admin' ? (
+                <Admin onChanged={onRoleChanged} />
+              ) : (
+                <Navigate to="/hoa-don" replace />
+              )
+            }
+          />
           <Route path="*" element={<Navigate to="/hoa-don" replace />} />
         </Routes>
       </main>
     </div>
   )
 }
+
+function AccountGate({
+  session,
+  passwordSetup,
+  onPasswordSaved,
+  onBlocked,
+}: {
+  session: Session
+  passwordSetup: boolean
+  onPasswordSaved: () => void
+  onBlocked: (notice: string) => void
+}) {
+  const user = session.user.id
+  const loader = useCallback(() => getAccountRole(user), [user])
+  const { data, error, loading, reload } = useLoad(loader)
+  const status = data === undefined ? undefined : accessStatus(data)
+  const blocked =
+    status === 'locked'
+      ? lockedNotice
+      : status === 'expired'
+        ? 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.'
+        : ''
+
+  useEffect(() => {
+    window.addEventListener('focus', reload)
+    window.addEventListener('online', reload)
+    return () => {
+      window.removeEventListener('focus', reload)
+      window.removeEventListener('online', reload)
+    }
+  }, [reload])
+
+  useEffect(() => {
+    if (!blocked) return
+    onBlocked(blocked)
+    void db()
+      .auth.signOut({ scope: 'local' })
+      .catch(() => {})
+  }, [blocked, onBlocked])
+
+  if (status !== 'admin' && status !== 'user') {
+    return (
+      <main className="boot">
+        <Brand />
+        {blocked ? (
+          <Notice error>{blocked}</Notice>
+        ) : (
+          <LoadState loading={loading} error={error} retry={reload} />
+        )}
+      </main>
+    )
+  }
+  if (passwordSetup) return <PasswordSetup onDone={onPasswordSaved} />
+  return <Workspace session={session} role={status} onRoleChanged={reload} />
+}
+
+const incomingLink = new URLSearchParams(window.location.hash.slice(1))
+const inviteToken =
+  incomingLink.get('type') === 'invite'
+    ? incomingLink.get('access_token')
+    : null
+
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(
     client ? undefined : null,
   )
+  const [authNotice, setAuthNotice] = useState('')
+  const [recovery, setRecovery] = useState(false)
+  const [inviteCompleted, setInviteCompleted] = useState(false)
   useEffect(() => {
     if (!client) return
-    const { data } = client.auth.onAuthStateChange((_event, current) =>
-      setSession(current),
-    )
+    const { data } = client.auth.onAuthStateChange((event, current) => {
+      setSession(current)
+      setRecovery(
+        (previous) => event === 'PASSWORD_RECOVERY' || (!!current && previous),
+      )
+      if (current && event === 'SIGNED_IN') setAuthNotice('')
+    })
     return () => data.subscription.unsubscribe()
   }, [])
   if (session === undefined)
@@ -163,9 +261,23 @@ function App() {
       </main>
     )
   return session ? (
-    <Workspace key={session.user.id} session={session} />
+    <AccountGate
+      key={session.user.id}
+      session={session}
+      onBlocked={setAuthNotice}
+      passwordSetup={
+        recovery ||
+        (!inviteCompleted &&
+          !!inviteToken &&
+          session.access_token === inviteToken)
+      }
+      onPasswordSaved={() => {
+        setRecovery(false)
+        setInviteCompleted(true)
+      }}
+    />
   ) : (
-    <Auth />
+    <Auth notice={authNotice} />
   )
 }
 createRoot(document.getElementById('root')!).render(
