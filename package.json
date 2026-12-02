@@ -14,6 +14,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.50.0",
     "docxtemplater": "^3.71.1",
+    "pdfmake": "^0.3.15",
     "pizzip": "^3.3.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -23,6 +24,7 @@
   "devDependencies": {
     "@eslint/js": "^9.30.0",
     "@types/node": "^24.0.0",
+    "@types/pdfmake": "^0.3.5",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.6.0",
@@ -31,6 +33,7 @@
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.3.0",
     "jsdom": "^26.1.0",
+    "pdfjs-dist": "^6.5.438",
     "postcss": "^8.5.0",
     "prettier": "^3.6.0",
     "tailwindcss": "^3.4.17",

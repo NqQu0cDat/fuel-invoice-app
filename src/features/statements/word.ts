@@ -3,23 +3,17 @@ import PizZip from 'pizzip'
 import voucherTemplate from '../../../templates/mau-bang-ke-chung-tu.docx?url'
 import declarationTemplate from '../../../templates/mau-bang-ke-khai.docx?url'
 import { UserError } from '../../lib/supabase'
-import type { declarationData, headerData, voucherData } from './model'
+import {
+  statementFilename,
+  type StatementExport,
+  type StatementMode,
+} from './export'
 
-type WordData = {
-  voucher: ReturnType<typeof headerData> & ReturnType<typeof voucherData>
-  declaration: ReturnType<typeof headerData> &
-    ReturnType<typeof declarationData>
-}
-type WordKind = keyof WordData
 const templates = { voucher: voucherTemplate, declaration: declarationTemplate }
-const filePrefixes = {
-  voucher: 'Bang-ke-chung-tu',
-  declaration: 'Bang-ke-khai',
-}
 
-export function renderWord<K extends WordKind>(
+export function renderWord(
   template: ArrayBuffer,
-  data: WordData[K],
+  data: StatementExport['data'],
 ) {
   try {
     const doc = new Docxtemplater(new PizZip(template), {
@@ -40,16 +34,18 @@ export function renderWord<K extends WordKind>(
   }
 }
 
-export function wordFilename(kind: WordKind, plate: string, periodEnd: string) {
-  const safePlate = plate.replace(/[<>:"/\\|?*\p{Cc}]/gu, '-')
-  return `${filePrefixes[kind]}_${safePlate}_${periodEnd.slice(0, 7)}.docx`
-}
-
-export async function downloadWord<K extends WordKind>(
-  kind: K,
+export function wordFilename(
+  kind: StatementMode,
   plate: string,
   periodEnd: string,
-  data: WordData[K],
+) {
+  return statementFilename(kind, plate, periodEnd, 'docx')
+}
+
+export async function downloadWord(
+  { kind, data }: StatementExport,
+  plate: string,
+  periodEnd: string,
 ) {
   let template: ArrayBuffer
   try {

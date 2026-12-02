@@ -661,6 +661,9 @@ fieldset {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+.statement-download {
+  align-items: flex-end;
+}
 .table-wrap {
   overflow-x: auto;
   margin-top: 16px;

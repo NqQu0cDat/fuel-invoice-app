@@ -5,24 +5,28 @@ import { useOnline } from '../../lib/hooks'
 import { message, UserError } from '../../lib/supabase'
 import { formatNumber, today, type Vehicle } from '../invoices/model'
 import { type loadPeriod, removeStatement, saveStatement } from './api'
+import {
+  buildStatementExport,
+  exportFormat,
+  formatStorageKey,
+  type ExportFormat,
+  type StatementMode,
+} from './export'
 import { formatDong, formatLiters, formatPeriodDate } from './format'
 import {
   calculateDeclaration,
   calculateUsage,
-  declarationData,
   headerData,
   initialUsage,
   parseFuelLeft,
   parseUsage,
   parseUsageBasis,
-  voucherData,
   type Period,
   type Profile,
   type StatementHeader,
   type UsageFields,
 } from './model'
 
-export type StatementMode = 'voucher' | 'declaration'
 type PeriodData = Awaited<ReturnType<typeof loadPeriod>>
 type Voucher = PeriodData['voucher']
 const usageInputs: {
@@ -188,6 +192,13 @@ export function StatementEditor({
     branch_name: saved?.branch_name ?? profile.branch_name,
   }))
   const [fields, setFields] = useState(() => initialUsage(saved, previous))
+  const [format, setFormat] = useState<ExportFormat>(() => {
+    try {
+      return exportFormat(localStorage.getItem(formatStorageKey))
+    } catch {
+      return 'docx'
+    }
+  })
   const [busy, setBusy] = useState<'save' | 'download' | 'delete'>()
   const [stored, setStored] = useState(!!saved)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -209,6 +220,15 @@ export function StatementEditor({
   function changeUsage(key: keyof UsageFields, value: string) {
     setFields({ ...fields, [key]: value })
     clearFeedback()
+  }
+
+  function changeFormat(value: ExportFormat) {
+    setFormat(value)
+    try {
+      localStorage.setItem(formatStorageKey, value)
+    } catch {
+      // The selected format remains usable if browser storage is unavailable.
+    }
   }
 
   async function commit(action: 'save' | 'download' | 'delete') {
@@ -236,16 +256,22 @@ export function StatementEditor({
         onSaved()
         return
       }
-      const shared = headerData(period, header, driverName, vehicle.plate)
-      const payload =
-        mode === 'voucher'
-          ? { ...shared, ...voucherData(voucher) }
-          : {
-              ...shared,
-              ...declarationData(parseUsage(fields), voucher.liters),
-            }
-      const { downloadWord } = await import('./word')
-      await downloadWord(mode, vehicle.plate, period.period_to, payload)
+      const document = buildStatementExport(
+        mode,
+        period,
+        header,
+        driverName,
+        vehicle.plate,
+        voucher,
+        fields,
+      )
+      if (format === 'pdf') {
+        const { downloadPdf } = await import('./pdf')
+        await downloadPdf(document, vehicle.plate, period.period_to)
+      } else {
+        const { downloadWord } = await import('./word')
+        await downloadWord(document, vehicle.plate, period.period_to)
+      }
     } catch (err) {
       setError(message(err))
     } finally {
@@ -361,7 +387,18 @@ export function StatementEditor({
       )}
       {error && <Notice error>{error}</Notice>}
       {notice && <Notice>{notice}</Notice>}
-      <div className="actions">
+      <div className="actions statement-download">
+        <label>
+          Định dạng tải xuống
+          <select
+            disabled={!!busy}
+            value={format}
+            onChange={(event) => changeFormat(exportFormat(event.target.value))}
+          >
+            <option value="docx">Word (.docx)</option>
+            <option value="pdf">PDF</option>
+          </select>
+        </label>
         {mode === 'declaration' && (
           <button
             className="secondary"
@@ -386,7 +423,7 @@ export function StatementEditor({
           onClick={() => void commit('download')}
         >
           <Icon name="download" />
-          {busy === 'download' ? 'Đang tạo Word…' : 'Tải Word'}
+          {busy === 'download' ? 'Đang tạo tệp…' : 'Tải xuống'}
         </button>
       </div>
       {confirmDelete && mode === 'declaration' && (

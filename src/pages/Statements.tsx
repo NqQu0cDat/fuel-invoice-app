@@ -11,10 +11,8 @@ import {
   getSavedPeriods,
   loadPeriod,
 } from '../features/statements/api'
-import {
-  StatementEditor,
-  type StatementMode,
-} from '../features/statements/StatementEditor'
+import { StatementEditor } from '../features/statements/StatementEditor'
+import type { StatementMode } from '../features/statements/export'
 import { formatPeriodDate } from '../features/statements/format'
 import {
   validatePeriod,
