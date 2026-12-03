@@ -24,10 +24,12 @@ import { ManualForm } from '../features/invoices/ManualForm'
 import { Items } from '../features/invoices/XmlImport'
 
 function InvoiceCard({
+  user,
   invoice,
   vehicles,
   onUpdate,
 }: {
+  user: string
   invoice: Invoice
   vehicles: Vehicle[]
   onUpdate: () => void
@@ -113,6 +115,7 @@ function InvoiceCard({
       {mode === 'edit' &&
         (invoice.source === 'manual' ? (
           <ManualForm
+            user={user}
             invoice={invoice}
             vehicles={vehicles}
             onCancel={close}
@@ -186,21 +189,27 @@ export function Invoices({
   summary,
   user,
   onSaved,
+  managed = false,
 }: {
   vehicles?: Vehicle[]
   summary?: boolean
   user: string
   onSaved: () => void
+  managed?: boolean
 }) {
   const [params, setParams] = useSearchParams()
   const rawMonth = params.get('thang') ?? '',
     month = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth)
       ? rawMonth
       : today().slice(0, 7)
-  const vehicle = params.get('xe') ?? ''
+  const selected = params.get('xe') ?? ''
+  const vehicle =
+    selected === 'unassigned' || vehicles?.some((item) => item.id === selected)
+      ? selected
+      : ''
   const loader = useCallback(
-    () => getInvoices(month, vehicle),
-    [month, vehicle],
+    () => getInvoices(user, month, vehicle),
+    [user, month, vehicle],
   )
   const { data, error, loading, reload } = useLoad(loader)
   const report = summarize(data ?? [], vehicles ?? [])
@@ -218,7 +227,11 @@ export function Invoices({
   return (
     <>
       <header className="page-head">
-        <h1>{summary ? 'Tổng hợp' : 'Danh sách hóa đơn'}</h1>
+        {managed ? (
+          <h2>Danh sách hóa đơn</h2>
+        ) : (
+          <h1>{summary ? 'Tổng hợp' : 'Danh sách hóa đơn'}</h1>
+        )}
         {summary ? (
           <button
             className="secondary"
@@ -229,10 +242,12 @@ export function Invoices({
             Xuất CSV
           </button>
         ) : (
-          <Link className="primary" to="/them">
-            <Icon name="add" />
-            Thêm hóa đơn
-          </Link>
+          !managed && (
+            <Link className="primary" to="/them">
+              <Icon name="add" />
+              Thêm hóa đơn
+            </Link>
+          )
         )}
       </header>
       <section className="filter-panel">
@@ -299,6 +314,7 @@ export function Invoices({
             {data.map((i) => (
               <InvoiceCard
                 key={i.id}
+                user={user}
                 invoice={i}
                 vehicles={vehicles}
                 onUpdate={updated}
@@ -308,11 +324,17 @@ export function Invoices({
         ) : (
           <section className="panel">
             <Empty title="Chưa có hóa đơn phù hợp">
-              <p>Chọn tháng hoặc xe khác, hoặc thêm hóa đơn đầu tiên.</p>
-              <Link to="/them" className="secondary">
-                <Icon name="add" />
-                Thêm hóa đơn
-              </Link>
+              {managed ? (
+                <p>Chọn tháng hoặc xe khác.</p>
+              ) : (
+                <>
+                  <p>Chọn tháng hoặc xe khác, hoặc thêm hóa đơn đầu tiên.</p>
+                  <Link to="/them" className="secondary">
+                    <Icon name="add" />
+                    Thêm hóa đơn
+                  </Link>
+                </>
+              )}
             </Empty>
           </section>
         ))}

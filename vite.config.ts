@@ -29,7 +29,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html,png,ico,woff2,docx}'],
+        globPatterns: ['**/*.{js,css,html,png,ico,woff2,ttf,docx}'],
         cleanupOutdatedCaches: true,
       },
     }),

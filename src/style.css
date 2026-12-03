@@ -532,6 +532,15 @@ fieldset {
   color: var(--ink);
   box-shadow: 0 1px 4px #17392c20;
 }
+.admin-tabs {
+  flex-wrap: wrap;
+}
+.admin-tabs button {
+  padding-inline: 10px;
+}
+.account-actions .active {
+  background: var(--soft);
+}
 .upload-area {
   border: 1.5px dashed #87aa98;
   background: var(--bg);
@@ -651,6 +660,9 @@ fieldset {
   margin: 0;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+.statement-download {
+  align-items: flex-end;
 }
 .table-wrap {
   overflow-x: auto;
@@ -845,6 +857,9 @@ tfoot td {
   .account-actions .text-button {
     gap: 4px;
     padding-inline: 4px;
+  }
+  .account-actions:has(.admin-link) {
+    max-width: 170px;
   }
   .form-grid {
     grid-template-columns: 1fr;

@@ -83,13 +83,19 @@ function ProfileForm({ user, initial }: { user: string; initial: Profile }) {
   )
 }
 
-export function Settings({ user }: { user: string }) {
+export function Settings({
+  user,
+  managed = false,
+}: {
+  user: string
+  managed?: boolean
+}) {
   const loader = useCallback(() => getProfile(user), [user])
   const { data, error, loading, reload } = useLoad(loader)
   return (
     <>
       <header className="page-head">
-        <h1>Cài đặt</h1>
+        {managed ? <h2>Hồ sơ người dùng</h2> : <h1>Cài đặt</h1>}
       </header>
       <LoadState loading={loading} error={error} retry={reload} />
       {data && <ProfileForm user={user} initial={data} />}

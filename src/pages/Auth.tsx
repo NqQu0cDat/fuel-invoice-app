@@ -2,7 +2,9 @@ import { useState, type FormEvent } from 'react'
 import { Brand, Icon, InstallButton, Notice } from '../components/UI'
 import { client, db } from '../lib/supabase'
 import { useOnline } from '../lib/hooks'
-export function Auth() {
+export const lockedNotice = 'Tài khoản đã bị khóa, liên hệ quản trị viên'
+
+export function Auth({ notice }: { notice?: string }) {
   const [register, setRegister] = useState(false),
     [email, setEmail] = useState(''),
     [password, setPassword] = useState('')
@@ -30,6 +32,9 @@ export function Auth() {
           email_not_confirmed: 'Hãy xác nhận email trước khi đăng nhập.',
           weak_password: 'Mật khẩu chưa đủ mạnh.',
           user_already_exists: 'Email đã đăng ký. Hãy đăng nhập.',
+          user_banned: lockedNotice,
+          signup_disabled:
+            'Đăng ký công khai đã tắt. Hãy liên hệ quản trị viên để được mời.',
           over_email_send_rate_limit:
             'Vui lòng đợi một lúc trước khi yêu cầu email khác.',
         }
@@ -116,7 +121,7 @@ export function Auth() {
             {!online && (
               <Notice>Đang ngoại tuyến. Kết nối mạng để đăng nhập.</Notice>
             )}
-            {error && <Notice error>{error}</Notice>}
+            {(error || notice) && <Notice error>{error || notice}</Notice>}
             {status && <Notice>{status}</Notice>}
             <button disabled={busy || !online || !client} className="primary">
               {busy ? 'Đang xử lý…' : register ? 'Tạo tài khoản' : 'Đăng nhập'}
