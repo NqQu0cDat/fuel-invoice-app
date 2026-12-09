@@ -29,6 +29,10 @@ Bật chế độ nghiêm ngặt của TypeScript. Thụt lề bằng hai dấu 
 
 Trong tệp `.env` trên máy, gán URL dự án Supabase cho `VITE_SUPABASE_URL` và khóa công khai (publishable key) cho `VITE_SUPABASE_ANON_KEY`. Lưu hóa đơn thật và mã tra cứu trong thư mục `samples/` đã được Git bỏ qua. Khi sửa phần lưu dữ liệu, giữ các chính sách giới hạn quyền truy cập cơ sở dữ liệu và Storage theo từng người dùng.
 
+## Tài liệu
+
+Sau mỗi lần chỉnh sửa dự án, cập nhật cả `README.md` và `readme.vi.md` trong cùng đợt thay đổi. Giữ hai bản đồng bộ với cách ứng dụng hoạt động, cách sử dụng, cấu hình và quy trình triển khai hiện tại.
+
 ## Commit và pull request
 
 Mỗi commit nên tập trung vào một thay đổi. Các tiêu đề commit gần đây bắt đầu bằng động từ tiếng Việt như “Thêm” hoặc “Tạo”. Trong pull request, mô tả thay đổi về cách ứng dụng hoạt động, đính kèm liên kết đến issue liên quan nếu có và liệt kê các bước kiểm tra đã chạy. Với thay đổi giao diện, đính kèm ảnh chụp ở chiều rộng 375 px với dữ liệu giả lập.

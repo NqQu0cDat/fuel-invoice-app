@@ -29,6 +29,10 @@ Place unit tests beside their modules as `*.test.ts`. Vitest uses jsdom so parse
 
 Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in a local `.env` using the project URL and publishable key. Keep real invoices and lookup codes in the ignored `samples/` directory. Preserve user-scoped database and Storage policies when changing persistence.
 
+## Documentation
+
+After making any project change, update `README.md` and `readme.vi.md` together as part of the same change. Keep both versions aligned with the current behavior, usage, configuration, and deployment workflow.
+
 ## Commits and pull requests
 
 Keep commits focused. Recent subjects start with a Vietnamese action verb such as “Thêm” or “Tạo”. In a pull request, describe the behavior change, link the related issue if present, and list checks run. For UI changes, include a 375 px screenshot with synthetic data.
