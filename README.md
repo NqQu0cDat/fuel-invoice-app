@@ -14,11 +14,12 @@ A Vietnamese-language PWA for tracking fuel invoices by vehicle. Sign in with th
    1. [Fuel invoices, vehicles, and XML storage](supabase/migrations/202612010001_fuel_invoices.sql)
    2. [Statements and driver profiles](supabase/migrations/202612020001_statements.sql)
    3. [Account roles, access policies, and audit log](supabase/migrations/202612020002_admin_access.sql)
+   4. [Password reset guard for locked or deleting accounts](supabase/migrations/202612030001_reset_password_guard.sql)
 2. In **Table Editor**, verify that row-level security (RLS) is enabled on the tables created by the migrations. In **Storage**, verify that the `invoice-files` bucket is **Private**.
 3. Enable **Email** in **Authentication → Sign In / Providers**. If email confirmation is enabled, users must follow the link in their inbox before signing in for the first time. Check the project's email delivery settings if users belong to accounts outside your Supabase team.
 4. In **Authentication → URL Configuration**, add `http://localhost:5173` to **Redirect URLs**. You can also use it as the **Site URL** during local development. After deploying, set the **Site URL** to the app's HTTPS URL and add it to **Redirect URLs**. [Supabase redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls)
 5. Open **Connect** or **Project Settings → API Keys** and copy the **Project URL** and **Publishable key** from the same project. A legacy **anon** key also works. Vite exposes `VITE_*` values to the browser, so keep secret and `service_role` keys on the server. [Supabase React guide](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
-6. For an existing project, apply only pending migrations. Follow the deployment guide to deploy the five admin Edge Functions, configure invitation and password reset emails, and grant the first administrator role after the updated app is deployed. [Phase 2b deployment guide](docs/deploy-phase-2b.md)
+6. For an existing project, apply only pending migrations. Follow the deployment guide to deploy the five admin Edge Functions, configure invitation and password reset emails, and grant the first administrator role after the updated app is deployed. This step is required: until it runs, no account is an administrator and every admin Edge Function returns 403. [Phase 2b deployment guide](docs/deploy-phase-2b.md)
 
 ## 2. Run locally
 
@@ -36,7 +37,7 @@ VITE_SUPABASE_URL=<Project URL>
 VITE_SUPABASE_ANON_KEY=<Publishable or anon key>
 ```
 
-Run `npm run dev` and open the **Local** URL printed by Vite, usually `http://localhost:5173`. Restart Vite after editing `.env`. If public sign-ups are enabled, select **Đăng ký** and confirm your email if prompted. For an invite-only project, use the invitation link to set your password before signing in.
+Run `npm run dev` and open the **Local** URL printed by Vite, usually `http://localhost:5173`. Restart Vite after editing `.env`. If public sign-ups are enabled, select **Đăng ký** and confirm your email if prompted. For an invite-only project, use the invitation link to set your password before signing in. An invited account keeps showing the password form, even after a reload, until a password is saved; accounts invited before this change are asked once more.
 
 To check the production build and PWA locally, run:
 

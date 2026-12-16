@@ -5,7 +5,7 @@
 ## 1. Cập nhật database
 
 1. Xác nhận migration Giai đoạn 1 và Giai đoạn 2 đã được áp dụng.
-2. Nếu dự án trước đây chạy migration qua Dashboard, mở Supabase **SQL Editor → New query**. Dán toàn bộ [202612020002_admin_access.sql](../supabase/migrations/202612020002_admin_access.sql), rồi chọn **Run** một lần. Nếu dự án quản lý migration bằng CLI, dùng `supabase db push --dry-run` và kiểm tra danh sách trước khi chạy `supabase db push`. [Tài liệu migration Supabase](https://supabase.com/docs/guides/deployment/database-migrations)
+2. Nếu dự án trước đây chạy migration qua Dashboard, mở Supabase **SQL Editor → New query**. Dán toàn bộ [202612020002_admin_access.sql](../supabase/migrations/202612020002_admin_access.sql), rồi chọn **Run** một lần. Làm tương tự với [202612030001_reset_password_guard.sql](../supabase/migrations/202612030001_reset_password_guard.sql) và áp dụng migration này trước khi deploy lại các Edge Function. Nếu dự án quản lý migration bằng CLI, dùng `supabase db push --dry-run` và kiểm tra danh sách trước khi chạy `supabase db push`. [Tài liệu migration Supabase](https://supabase.com/docs/guides/deployment/database-migrations)
 3. Trong **Authentication → Users**, xác nhận tài khoản sẽ làm admin đã tồn tại và đang hoạt động. Nếu cần tạo thêm tài khoản, thực hiện trước khi tắt đăng ký công khai. Migration thêm role mặc định cho cả tài khoản hiện có và tài khoản đăng ký sau này.
 
 ## 2. Kiểm tra secrets và triển khai năm Edge Functions
@@ -44,7 +44,7 @@ Các hàm yêu cầu phiên đăng nhập JWT. Sau khi xác thực JWT qua Supab
 ## 4. Deploy ứng dụng và cấp quyền admin đầu tiên
 
 1. Commit mã và bốn font Tinos rồi push vào nhánh production của dự án Vercel. Khi deployment chuyển sang **Ready**, mở tên miền production và xác nhận màn hình Bảng kê có hai định dạng tải xuống. Bản mới lọc theo chủ sở hữu trong các màn hình cá nhân của admin.
-2. Trong **SQL Editor**, mở [make-first-admin.sql](make-first-admin.sql), thay `DIEN_EMAIL_ADMIN_VAO_DAY` bằng email tài khoản đã chọn, rồi chạy. Truy vấn này dành cho lần tạo admin đầu tiên.
+2. Trong **SQL Editor**, mở [make-first-admin.sql](make-first-admin.sql), thay `DIEN_EMAIL_ADMIN_VAO_DAY` bằng email tài khoản đã chọn, rồi chạy. Truy vấn này dành cho lần tạo admin đầu tiên. **Bước này bắt buộc:** migration chỉ gán vai trò `user` cho mọi tài khoản hiện có, nên cho đến khi chạy truy vấn này sẽ không ai dùng được màn hình Quản trị và các Edge Function `admin-*` đều trả 403.
 3. Kiểm tra `public.user_roles` có dòng của tài khoản đó với `role = 'admin'` và `is_active = true`. Đăng nhập lại vào bản production mới rồi chạy [kiểm tra phân quyền](rls-checklist.md) với tài khoản thử.
 
 Khi chọn **Giữ lại dữ liệu**, ứng dụng dùng soft delete của Supabase Auth để đóng tài khoản vĩnh viễn. Hóa đơn, xe, bảng kê, hồ sơ và XML gốc vẫn giữ chủ sở hữu cũ và quản trị viên truy cập được trong **Quản trị → Dữ liệu**. Khi chọn **Xóa luôn toàn bộ dữ liệu**, ứng dụng xóa XML trong phân vùng của tài khoản ở bucket `invoice-files` trước khi xóa Auth để database xóa các dòng liên quan. Nhật ký quản trị giữ lại UUID và chi tiết thao tác. Nếu xóa bị gián đoạn, dùng **Tiếp tục xóa** trong danh sách. [Xóa tài khoản trên Supabase Auth](https://supabase.com/docs/reference/javascript/auth-admin-deleteuser)

@@ -190,14 +190,20 @@ async function perform(
     }
     case 'admin-reset-password': {
       const input = body as Input<typeof operation>
+      // Từ chối tài khoản đã khóa hoặc đang xóa dở trước khi gửi email.
+      await rpc(client, 'admin_require_resettable', {
+        p_actor: actor,
+        p_target: input.user_id,
+      })
       const { data, error } = await client.auth.admin.getUserById(input.user_id)
       if (error || !data.user?.email || data.user.deleted_at)
         throw new RequestError(404, 'Không tìm thấy tài khoản có email.')
       const result = await client.auth.resetPasswordForEmail(data.user.email)
       if (result.error) throw emailError(result.error.code)
+      // Email đã gửi nên lỗi ghi nhật ký không được báo thành thao tác thất bại.
       await audit(client, actor, 'reset_password', input.user_id, {
         status: 'sent',
-      })
+      }).catch(() => {})
       return
     }
     case 'admin-delete-user': {
@@ -218,10 +224,11 @@ async function perform(
           502,
           'Chưa xóa được tài khoản. Hãy thử lại để tiếp tục.',
         )
+      // Tài khoản đã bị xóa nên lỗi ghi nhật ký không được báo thành thao tác thất bại.
       await audit(client, actor, 'delete_user', input.user_id, {
         status: 'completed',
         mode: input.mode,
-      })
+      }).catch(() => {})
     }
   }
 }

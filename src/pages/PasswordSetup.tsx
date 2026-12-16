@@ -17,7 +17,11 @@ export function PasswordSetup({ onDone }: { onDone: () => void }) {
     try {
       if (password !== confirmation)
         throw new UserError('Hai mật khẩu chưa khớp.')
-      const { error } = await db().auth.updateUser({ password })
+      // Cờ password_set được lưu phía server để form không biến mất khi tải lại trang hoặc token được refresh.
+      const { error } = await db().auth.updateUser({
+        password,
+        data: { password_set: true },
+      })
       if (error?.code === 'weak_password')
         throw new UserError('Mật khẩu chưa đủ mạnh.')
       if (error?.code === 'same_password')

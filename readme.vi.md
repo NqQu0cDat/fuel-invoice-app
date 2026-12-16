@@ -14,11 +14,12 @@
    1. [Hóa đơn, xe và lưu trữ XML](supabase/migrations/202612010001_fuel_invoices.sql)
    2. [Bảng kê và hồ sơ lái xe](supabase/migrations/202612020001_statements.sql)
    3. [Vai trò tài khoản, phân quyền và nhật ký quản trị](supabase/migrations/202612020002_admin_access.sql)
+   4. [Chặn đặt lại mật khẩu cho tài khoản bị khóa hoặc đang xóa](supabase/migrations/202612030001_reset_password_guard.sql)
 2. Trong **Table Editor**, kiểm tra rằng các bảng do migration tạo đã bật bảo mật theo hàng (RLS). Trong **Storage**, kiểm tra bucket `invoice-files` ở chế độ **Private**.
 3. Bật phương thức **Email** trong **Authentication → Sign In / Providers**. Nếu bật xác nhận email, người đăng ký cần mở liên kết trong hộp thư trước lần đăng nhập đầu tiên. Kiểm tra cấu hình gửi email của dự án nếu dùng tài khoản bên ngoài nhóm Supabase.
 4. Trong **Authentication → URL Configuration**, thêm `http://localhost:5173` vào **Redirect URLs**. Có thể dùng địa chỉ này làm **Site URL** khi chạy thử. Khi triển khai, đổi **Site URL** sang tên miền HTTPS của ứng dụng và thêm tên miền đó vào **Redirect URLs**. [Hướng dẫn cấu hình URL của Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 5. Trong **Connect** hoặc **Project Settings → API Keys**, lấy **Project URL** và **Publishable key** (hoặc **anon** của dự án dùng khóa cũ). Dùng đúng hai giá trị của cùng một dự án. Mọi biến `VITE_*` được đưa vào mã trình duyệt, vì vậy khóa secret và `service_role` chỉ dành cho máy chủ. [Hướng dẫn Supabase cho React](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
-6. Với dự án hiện có, chỉ áp dụng các migration còn thiếu. Triển khai năm Edge Functions quản trị và cấu hình email mời, đặt lại mật khẩu theo hướng dẫn. Cấp quyền quản trị viên đầu tiên sau khi triển khai bản ứng dụng mới. [Hướng dẫn triển khai giai đoạn 2b](docs/deploy-phase-2b.md)
+6. Với dự án hiện có, chỉ áp dụng các migration còn thiếu. Triển khai năm Edge Functions quản trị và cấu hình email mời, đặt lại mật khẩu theo hướng dẫn. Cấp quyền quản trị viên đầu tiên sau khi triển khai bản ứng dụng mới. Bước này bắt buộc: cho đến khi chạy, không tài khoản nào là quản trị viên và mọi Edge Function quản trị đều trả 403. [Hướng dẫn triển khai giai đoạn 2b](docs/deploy-phase-2b.md)
 
 ## 2. Chạy trên máy tính
 
@@ -36,7 +37,7 @@ VITE_SUPABASE_URL=<Project URL>
 VITE_SUPABASE_ANON_KEY=<Publishable key hoặc anon>
 ```
 
-Chạy `npm run dev` rồi mở địa chỉ **Local** Vite in trong terminal, thường là `http://localhost:5173`. Khởi động lại Vite sau mỗi lần sửa `.env`. Nếu dự án cho phép đăng ký công khai, chọn **Đăng ký** và xác nhận email nếu được yêu cầu. Nếu dự án chỉ cấp tài khoản qua lời mời, mở liên kết mời để đặt mật khẩu trước khi đăng nhập.
+Chạy `npm run dev` rồi mở địa chỉ **Local** Vite in trong terminal, thường là `http://localhost:5173`. Khởi động lại Vite sau mỗi lần sửa `.env`. Nếu dự án cho phép đăng ký công khai, chọn **Đăng ký** và xác nhận email nếu được yêu cầu. Nếu dự án chỉ cấp tài khoản qua lời mời, mở liên kết mời để đặt mật khẩu trước khi đăng nhập. Tài khoản được mời vẫn thấy màn hình đặt mật khẩu, kể cả sau khi tải lại trang, cho đến khi lưu mật khẩu; tài khoản được mời trước thay đổi này sẽ được yêu cầu đặt thêm một lần.
 
 Để kiểm tra bản production và PWA trên máy tính:
 
