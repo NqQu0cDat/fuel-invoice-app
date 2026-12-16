@@ -36,7 +36,7 @@ VITE_SUPABASE_URL=<Project URL>
 VITE_SUPABASE_ANON_KEY=<Publishable or anon key>
 ```
 
-Run `npm run dev` and open the **Local** URL printed by Vite, usually `http://localhost:5173`. Restart Vite after editing `.env`. If public sign-ups are enabled, select **Đăng ký** and confirm your email if prompted. For an invite-only project, use the invitation link to set your password before signing in.
+Run `npm run dev` and open the **Local** URL printed by Vite, usually `http://localhost:5173`. Restart Vite after editing `.env`. If public sign-ups are enabled, select **Đăng ký** and confirm your email if prompted. For an invite-only project, use the invitation link to set your password before signing in. An invited account keeps showing the password form, even after a reload, until a password is saved; accounts invited before this change are asked once more.
 
 To check the production build and PWA locally, run:
 

@@ -36,7 +36,7 @@ VITE_SUPABASE_URL=<Project URL>
 VITE_SUPABASE_ANON_KEY=<Publishable key hoặc anon>
 ```
 
-Chạy `npm run dev` rồi mở địa chỉ **Local** Vite in trong terminal, thường là `http://localhost:5173`. Khởi động lại Vite sau mỗi lần sửa `.env`. Nếu dự án cho phép đăng ký công khai, chọn **Đăng ký** và xác nhận email nếu được yêu cầu. Nếu dự án chỉ cấp tài khoản qua lời mời, mở liên kết mời để đặt mật khẩu trước khi đăng nhập.
+Chạy `npm run dev` rồi mở địa chỉ **Local** Vite in trong terminal, thường là `http://localhost:5173`. Khởi động lại Vite sau mỗi lần sửa `.env`. Nếu dự án cho phép đăng ký công khai, chọn **Đăng ký** và xác nhận email nếu được yêu cầu. Nếu dự án chỉ cấp tài khoản qua lời mời, mở liên kết mời để đặt mật khẩu trước khi đăng nhập. Tài khoản được mời vẫn thấy màn hình đặt mật khẩu, kể cả sau khi tải lại trang, cho đến khi lưu mật khẩu; tài khoản được mời trước thay đổi này sẽ được yêu cầu đặt thêm một lần.
 
 Để kiểm tra bản production và PWA trên máy tính:
 

@@ -8,7 +8,7 @@ import {
   Route,
   Routes,
 } from 'react-router-dom'
-import type { Session } from '@supabase/supabase-js'
+import type { Session, User } from '@supabase/supabase-js'
 import {
   Brand,
   Icon,
@@ -229,11 +229,9 @@ function AccountGate({
   return <Workspace session={session} role={status} onRoleChanged={reload} />
 }
 
-const incomingLink = new URLSearchParams(window.location.hash.slice(1))
-const inviteToken =
-  incomingLink.get('type') === 'invite'
-    ? incomingLink.get('access_token')
-    : null
+// Người được mời (invited_at có giá trị) phải đặt mật khẩu cho đến khi cờ password_set được lưu trên server.
+const needsPassword = (user: User) =>
+  !!user.invited_at && user.user_metadata?.password_set !== true
 
 function App() {
   const [session, setSession] = useState<Session | null | undefined>(
@@ -266,10 +264,7 @@ function App() {
       session={session}
       onBlocked={setAuthNotice}
       passwordSetup={
-        recovery ||
-        (!inviteCompleted &&
-          !!inviteToken &&
-          session.access_token === inviteToken)
+        recovery || (!inviteCompleted && needsPassword(session.user))
       }
       onPasswordSaved={() => {
         setRecovery(false)
