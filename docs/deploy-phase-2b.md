@@ -5,7 +5,7 @@
 ## 1. Cập nhật database
 
 1. Xác nhận migration Giai đoạn 1 và Giai đoạn 2 đã được áp dụng.
-2. Nếu dự án trước đây chạy migration qua Dashboard, mở Supabase **SQL Editor → New query**. Dán toàn bộ [202612020002_admin_access.sql](../supabase/migrations/202612020002_admin_access.sql), rồi chọn **Run** một lần. Nếu dự án quản lý migration bằng CLI, dùng `supabase db push --dry-run` và kiểm tra danh sách trước khi chạy `supabase db push`. [Tài liệu migration Supabase](https://supabase.com/docs/guides/deployment/database-migrations)
+2. Nếu dự án trước đây chạy migration qua Dashboard, mở Supabase **SQL Editor → New query**. Dán toàn bộ [202612020002_admin_access.sql](../supabase/migrations/202612020002_admin_access.sql), rồi chọn **Run** một lần. Làm tương tự với [202612030001_reset_password_guard.sql](../supabase/migrations/202612030001_reset_password_guard.sql) và áp dụng migration này trước khi deploy lại các Edge Function. Nếu dự án quản lý migration bằng CLI, dùng `supabase db push --dry-run` và kiểm tra danh sách trước khi chạy `supabase db push`. [Tài liệu migration Supabase](https://supabase.com/docs/guides/deployment/database-migrations)
 3. Trong **Authentication → Users**, xác nhận tài khoản sẽ làm admin đã tồn tại và đang hoạt động. Nếu cần tạo thêm tài khoản, thực hiện trước khi tắt đăng ký công khai. Migration thêm role mặc định cho cả tài khoản hiện có và tài khoản đăng ký sau này.
 
 ## 2. Kiểm tra secrets và triển khai năm Edge Functions

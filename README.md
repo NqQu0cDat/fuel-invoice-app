@@ -14,6 +14,7 @@ A Vietnamese-language PWA for tracking fuel invoices by vehicle. Sign in with th
    1. [Fuel invoices, vehicles, and XML storage](supabase/migrations/202612010001_fuel_invoices.sql)
    2. [Statements and driver profiles](supabase/migrations/202612020001_statements.sql)
    3. [Account roles, access policies, and audit log](supabase/migrations/202612020002_admin_access.sql)
+   4. [Password reset guard for locked or deleting accounts](supabase/migrations/202612030001_reset_password_guard.sql)
 2. In **Table Editor**, verify that row-level security (RLS) is enabled on the tables created by the migrations. In **Storage**, verify that the `invoice-files` bucket is **Private**.
 3. Enable **Email** in **Authentication → Sign In / Providers**. If email confirmation is enabled, users must follow the link in their inbox before signing in for the first time. Check the project's email delivery settings if users belong to accounts outside your Supabase team.
 4. In **Authentication → URL Configuration**, add `http://localhost:5173` to **Redirect URLs**. You can also use it as the **Site URL** during local development. After deploying, set the **Site URL** to the app's HTTPS URL and add it to **Redirect URLs**. [Supabase redirect URL guide](https://supabase.com/docs/guides/auth/redirect-urls)

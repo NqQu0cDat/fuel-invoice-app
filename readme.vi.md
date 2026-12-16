@@ -14,6 +14,7 @@
    1. [Hóa đơn, xe và lưu trữ XML](supabase/migrations/202612010001_fuel_invoices.sql)
    2. [Bảng kê và hồ sơ lái xe](supabase/migrations/202612020001_statements.sql)
    3. [Vai trò tài khoản, phân quyền và nhật ký quản trị](supabase/migrations/202612020002_admin_access.sql)
+   4. [Chặn đặt lại mật khẩu cho tài khoản bị khóa hoặc đang xóa](supabase/migrations/202612030001_reset_password_guard.sql)
 2. Trong **Table Editor**, kiểm tra rằng các bảng do migration tạo đã bật bảo mật theo hàng (RLS). Trong **Storage**, kiểm tra bucket `invoice-files` ở chế độ **Private**.
 3. Bật phương thức **Email** trong **Authentication → Sign In / Providers**. Nếu bật xác nhận email, người đăng ký cần mở liên kết trong hộp thư trước lần đăng nhập đầu tiên. Kiểm tra cấu hình gửi email của dự án nếu dùng tài khoản bên ngoài nhóm Supabase.
 4. Trong **Authentication → URL Configuration**, thêm `http://localhost:5173` vào **Redirect URLs**. Có thể dùng địa chỉ này làm **Site URL** khi chạy thử. Khi triển khai, đổi **Site URL** sang tên miền HTTPS của ứng dụng và thêm tên miền đó vào **Redirect URLs**. [Hướng dẫn cấu hình URL của Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
