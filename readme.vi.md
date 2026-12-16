@@ -19,7 +19,7 @@
 3. Bật phương thức **Email** trong **Authentication → Sign In / Providers**. Nếu bật xác nhận email, người đăng ký cần mở liên kết trong hộp thư trước lần đăng nhập đầu tiên. Kiểm tra cấu hình gửi email của dự án nếu dùng tài khoản bên ngoài nhóm Supabase.
 4. Trong **Authentication → URL Configuration**, thêm `http://localhost:5173` vào **Redirect URLs**. Có thể dùng địa chỉ này làm **Site URL** khi chạy thử. Khi triển khai, đổi **Site URL** sang tên miền HTTPS của ứng dụng và thêm tên miền đó vào **Redirect URLs**. [Hướng dẫn cấu hình URL của Supabase](https://supabase.com/docs/guides/auth/redirect-urls)
 5. Trong **Connect** hoặc **Project Settings → API Keys**, lấy **Project URL** và **Publishable key** (hoặc **anon** của dự án dùng khóa cũ). Dùng đúng hai giá trị của cùng một dự án. Mọi biến `VITE_*` được đưa vào mã trình duyệt, vì vậy khóa secret và `service_role` chỉ dành cho máy chủ. [Hướng dẫn Supabase cho React](https://supabase.com/docs/guides/getting-started/quickstarts/reactjs)
-6. Với dự án hiện có, chỉ áp dụng các migration còn thiếu. Triển khai năm Edge Functions quản trị và cấu hình email mời, đặt lại mật khẩu theo hướng dẫn. Cấp quyền quản trị viên đầu tiên sau khi triển khai bản ứng dụng mới. [Hướng dẫn triển khai giai đoạn 2b](docs/deploy-phase-2b.md)
+6. Với dự án hiện có, chỉ áp dụng các migration còn thiếu. Triển khai năm Edge Functions quản trị và cấu hình email mời, đặt lại mật khẩu theo hướng dẫn. Cấp quyền quản trị viên đầu tiên sau khi triển khai bản ứng dụng mới. Bước này bắt buộc: cho đến khi chạy, không tài khoản nào là quản trị viên và mọi Edge Function quản trị đều trả 403. [Hướng dẫn triển khai giai đoạn 2b](docs/deploy-phase-2b.md)
 
 ## 2. Chạy trên máy tính
 
